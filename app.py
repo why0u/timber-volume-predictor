@@ -32,6 +32,19 @@ def read_tree_measurements():
     return diameter_cm, height_m
 
 
+def read_recovery_rate():
+    while True:
+        try:
+            recovery_rate = float(input("예상 회수율(%): "))
+        except ValueError:
+            print("회수율은 숫자로 입력하세요.")
+            continue
+
+        if 0 <= recovery_rate <= 100:
+            return recovery_rate
+        print("회수율은 0부터 100 사이로 입력하세요.")
+
+
 def main():
     model_path = Path(__file__).with_name("model.joblib")
     model = joblib.load(model_path)
@@ -39,14 +52,15 @@ def main():
     while True:
         print("\n1. 나무 부피 예측")
         print("2. 여러 그루의 재적 합계")
+        print("3. 가공 후 예상 목재량")
         print("0. 종료")
         choice = input("메뉴를 선택하세요: ").strip()
 
         if choice == "0":
             print("종료합니다.")
             break
-        if choice not in ("1", "2"):
-            print("잘못된 선택입니다. 1, 2 또는 0을 입력하세요.")
+        if choice not in ("1", "2", "3"):
+            print("잘못된 선택입니다. 1, 2, 3 또는 0을 입력하세요.")
             continue
 
         if choice == "1":
@@ -55,6 +69,16 @@ def main():
                 continue
             volume_m3 = predict_volume_m3(model, *measurements)
             print(f"예측 부피: {volume_m3:.3f} m³")
+            continue
+
+        if choice == "3":
+            recovery_rate = read_recovery_rate()
+            measurements = read_tree_measurements()
+            if measurements is None:
+                continue
+            volume_m3 = predict_volume_m3(model, *measurements)
+            processed_volume_m3 = volume_m3 * recovery_rate / 100
+            print(f"가공 후 예상 목재량: {processed_volume_m3:.3f} m³")
             continue
 
         try:
